@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>むぎのJRA G1予想</title>
+<meta name="description" content="JRA G1レースの予想勝率・印・解説・買い方結論をまとめたページ。VRChat用JSONと同じデータを表示します。">
+<style>
+  :root{
+    --bg:#0d1b2e; --panel:#13273f; --panel2:#0f2136; --line:#274a6b;
+    --text:#eef4fa; --muted:#a9bfd4; --accent:#35c48d; --accent2:#ffd166;
+    --bar:#35c48d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+    line-height:1.7;-webkit-text-size-adjust:100%}
+  header{background:linear-gradient(135deg,#0b3d2e,#0d1b2e);padding:1.4rem 1rem 1rem;
+    border-bottom:3px solid var(--accent)}
+  .wrap{max-width:880px;margin:0 auto;padding:0 1rem}
+  header .wrap{padding:0}
+  h1{margin:0;font-size:1.7rem;letter-spacing:.02em}
+  .sub{color:var(--muted);font-size:.9rem;margin:.35rem 0 0;overflow-wrap:anywhere}
+  .sub a{color:var(--accent)}
+  nav.races{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 .25rem}
+  nav.races button{font:inherit;cursor:pointer;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);border-radius:999px;
+    padding:.45rem 1rem;font-size:.95rem}
+  nav.races button[aria-pressed="true"]{background:var(--accent);color:#06231a;
+    border-color:var(--accent);font-weight:700}
+  .toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0 0}
+  .toolbar button{font:inherit;cursor:pointer;border:1px solid var(--line);
+    background:transparent;color:var(--muted);border-radius:.5rem;padding:.3rem .8rem;font-size:.88rem}
+  .toolbar button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+  main{padding-bottom:3rem}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:.9rem;
+    padding:1rem 1.1rem;margin:1rem 0}
+  section h2{margin:.1rem 0 .7rem;font-size:1.15rem;color:var(--accent)}
+  section h3{margin:1rem 0 .35rem;font-size:1rem;color:var(--accent2)}
+  section h3:first-of-type{margin-top:.2rem}
+  p{margin:.45rem 0}
+  .race-head{font-size:1.35rem;font-weight:700;margin:.2rem 0 .1rem}
+  .race-meta{color:var(--muted)}
+  .note{color:var(--muted);font-size:.9rem}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{padding:.42rem .5rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:.85rem;white-space:nowrap}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  .mark{font-size:1.15rem;font-weight:700;color:var(--accent2);white-space:nowrap}
+  .probbar{display:flex;align-items:center;gap:.6rem}
+  .probbar .track{flex:1;height:.55rem;background:var(--panel2);border-radius:999px;overflow:hidden;min-width:60px}
+  .probbar .fill{height:100%;background:var(--bar);border-radius:999px}
+  .probbar .val{white-space:nowrap;font-variant-numeric:tabular-nums}
+  ul{margin:.4rem 0;padding-left:1.25rem}
+  .pager{display:flex;align-items:center;gap:.8rem;margin:.8rem 0}
+  .pager button{font:inherit;cursor:pointer;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);border-radius:.5rem;padding:.45rem 1.1rem}
+  .pager button:disabled{opacity:.35;cursor:default}
+  pre.page{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);
+    border:1px solid var(--line);border-radius:.9rem;padding:1.1rem;
+    font-family:inherit;font-size:1rem;margin:0}
+  .hit{color:var(--accent);font-weight:700}
+  .miss{color:#ff8f8f;font-weight:700}
+  footer{color:var(--muted);font-size:.85rem;padding:0 0 2.5rem}
+  @media (max-width:560px){
+    h1{font-size:1.4rem}
+    section{padding:.85rem .8rem}
+    th,td{padding:.38rem .35rem}
+    .hide-sp{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>むぎのJRA G1予想</h1>
+    <p class="sub">VRChat用JSONと同じデータを表示しています（JSON更新に自動で追随します）。<br>
+    固定URL: <a id="api-link" href="api/v1/keiba-g1.json">api/v1/keiba-g1.json</a>
+    <span id="updated"></span></p>
+    <nav class="races" id="race-nav" aria-label="レース選択"></nav>
+    <div class="toolbar">
+      <button id="mode-structured" type="button" aria-pressed="true">整形表示</button>
+      <button id="mode-pages" type="button" aria-pressed="false">ページ表示（VRChatと同じ）</button>
+      <button id="reload" type="button">再読み込み</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <section><p>読み込み中...</p></section>
+</main>
+<footer class="wrap">
+  <p>予想勝率は推定値です。買い方は予想勝率順フォーメーションの表示結論であり、的中や利益を保証するものではありません。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var apiPath = "api/v1/keiba-g1.json";
+  var catalog = null, raceIndex = 0, page = 0, mode = "structured";
+  var main = document.getElementById("main");
+  var nav = document.getElementById("race-nav");
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function pct(p){ return (p == null) ? "-" : (p*100).toFixed(1) + "%"; }
+  function yen(n){ return (n == null) ? "-" : Number(n).toLocaleString("ja-JP") + "円"; }
+  function horseLabel(e){
+    var s = esc(e.horse);
+    if (e.post_number != null) s += "（" + esc(e.post_number) + "番）";
+    return s;
+  }
+  function sortedEntrants(pred){
+    return (pred.entrants || []).slice().sort(function(a,b){
+      return (b.win_probability||0) - (a.win_probability||0);
+    });
+  }
+  function formationNames(list){
+    return list.map(function(e){
+      return horseLabel(e) + "（勝率" + pct(e.win_probability) + "）";
+    }).join("、") + "（" + list.length + "頭）";
+  }
+
+  function renderStructured(r){
+    var pred = r.prediction || {}, race = r.race || {}, html = "";
+    var meta = [race.date, race.course,
+      (race.surface && race.distance_m) ? race.surface + race.distance_m + "m" : null,
+      race.grade].filter(Boolean).join("・");
+    html += "<section><div class='race-head'>" + esc(race.title || r.menu_label) + "</div>"
+      + "<div class='race-meta'>" + esc(meta) + "</div>"
+      + (pred.note ? "<p class='note'>※" + esc(pred.note) + "</p>" : "")
+      + "</section>";
+
+    if (pred.marks && pred.marks.length){
+      html += "<section><h2>●予測</h2><table><thead><tr>"
+        + "<th>印</th><th>馬名</th><th class='num'>予想勝率</th><th class='hide-sp'>コメント</th>"
+        + "</tr></thead><tbody>";
+      pred.marks.forEach(function(m){
+        html += "<tr><td class='mark'>" + esc(m.mark) + "</td><td>" + horseLabel(m)
+          + "</td><td class='num'>" + pct(m.win_probability) + "</td>"
+          + "<td class='hide-sp'>" + esc(m.note || "") + "</td></tr>";
+      });
+      html += "</tbody></table></section>";
+    }
+
+    var entrants = sortedEntrants(pred);
+    if (entrants.length){
+      var max = entrants[0].win_probability || 1;
+      html += "<section><h2>●全馬予想勝率</h2>"
+        + (pred.entrants_label ? "<p class='note'>" + esc(pred.entrants_label) + "</p>" : "")
+        + "<table><thead><tr><th class='num'>順位</th><th>馬名</th><th>予想勝率</th>"
+        + "<th class='num hide-sp'>人気</th></tr></thead><tbody>";
+      entrants.forEach(function(e, i){
+        var w = Math.max(1, Math.round((e.win_probability||0) / max * 100));
+        html += "<tr><td class='num'>" + (i+1) + "位</td><td>" + horseLabel(e) + "</td>"
+          + "<td><div class='probbar'><div class='track'><div class='fill' style='width:"
+          + w + "%'></div></div><span class='val'>" + pct(e.win_probability) + "</span></div></td>"
+          + "<td class='num hide-sp'>" + (e.popularity != null ? esc(e.popularity) + "人気" : "-") + "</td></tr>";
+      });
+      html += "</tbody></table></section>";
+    }
+
+    var c = pred.commentary;
+    if (c){
+      html += "<section><h2>●解説</h2>";
+      if (c.past_10_years)
+        html += "<h3>１．過去10年の傾向</h3><p>" + esc(c.past_10_years) + "</p>";
+      if (c.phases){
+        html += "<h3>２．局面に分けた解説</h3>";
+        ["start","middle","finish"].forEach(function(k){
+          if (c.phases[k]) html += "<p>" + esc(c.phases[k]) + "</p>";
+        });
+      }
+      if (c.contenders)
+        html += "<h3>３．有力馬の評価</h3><p>" + esc(c.contenders) + "</p>";
+      if (c.scenarios && c.scenarios.length){
+        html += "<h3>４．展開別の勝ち馬像</h3><ul>";
+        c.scenarios.forEach(function(s){
+          html += "<li><strong>" + esc(s.name) + "</strong>：" + esc(s.winner_profile)
+            + (s.likely_horses && s.likely_horses.length
+               ? "（" + s.likely_horses.map(esc).join("、") + "）" : "") + "</li>";
+        });
+        html += "</ul>";
+      }
+      html += "</section>";
+    }
+
+    var bc = pred.betting_conclusion;
+    if (bc && entrants.length){
+      html += "<section><h2>●買い方結論</h2>";
+      if (bc.main){
+        html += "<h3>本線：" + esc(bc.main.bet_type) + "フォーメーション「"
+          + esc(bc.main.rule) + "」" + esc(bc.main.ticket_count) + "点"
+          + "（1点" + yen(bc.main.stake_per_ticket_yen) + "／合計"
+          + yen(bc.main.total_stake_yen) + "）</h3><ul>"
+          + "<li>1着：" + formationNames(entrants.slice(0,2)) + "</li>"
+          + "<li>2着：" + formationNames(entrants.slice(0,5)) + "</li></ul>";
+      }
+      if (bc.manbaken){
+        var mb = bc.manbaken;
+        var head = "万馬券枠：" + esc(mb.bet_type) + "フォーメーション「"
+          + esc(mb.rule) + "」" + esc(mb.ticket_count) + "点"
+          + "（1点" + yen(mb.stake_per_ticket_yen) + "／合計"
+          + yen(mb.total_stake_yen_if_included) + "）";
+        if (mb.included === true)
+          html += "<h3>" + head + "</h3>";
+        else if (mb.included === false)
+          html += "<h3>" + head + "</h3><p>荒れスコア"
+            + esc(mb.chaos_score) + "（基準" + esc(mb.chaos_threshold)
+            + "以上）のため、このレースでは追加しません。</p>";
+        else
+          html += "<h3>" + head + "</h3><p>荒れスコア確定後に判定。荒れスコア"
+            + esc(mb.chaos_threshold) + "以上のレースだけ追加します。</p>";
+        if (mb.included !== false){
+          html += "<ul><li>1着：" + formationNames(entrants.slice(0,3)) + "</li>"
+            + "<li>2着：" + formationNames(entrants.slice(3,9)) + "</li>"
+            + "<li>3着：" + formationNames(entrants.slice(0,10)) + "</li></ul>";
+        }
+      }
+      html += "<p class='note'>※フォーメーションの馬は人気ではなく予想勝率順で選定。</p>"
+        + (bc.note ? "<p class='note'>※" + esc(bc.note) + "</p>" : "")
+        + "</section>";
+    }
+
+    if (r.result){
+      var res = r.result;
+      html += "<section><h2>●結果</h2>";
+      if (res.finishers && res.finishers.length){
+        html += "<table><thead><tr><th class='num'>着順</th><th>馬名</th>"
+          + "<th class='num'>人気</th><th>予想印</th></tr></thead><tbody>";
+        res.finishers.forEach(function(f){
+          html += "<tr><td class='num'>" + esc(f.place) + "着</td><td>" + horseLabel(f)
+            + "</td><td class='num'>" + (f.popularity != null ? esc(f.popularity) + "人気" : "-")
+            + "</td><td class='mark'>" + esc(f.prediction_mark || "-") + "</td></tr>";
+        });
+        html += "</tbody></table>";
+      }
+      if (res.payouts_yen_per_100){
+        var pays = Object.keys(res.payouts_yen_per_100).map(function(k){
+          return esc(k) + " " + yen(res.payouts_yen_per_100[k]);
+        }).join("／");
+        html += "<p>払戻（100円あたり）：" + pays + "</p>";
+      }
+      var ev = res.evaluation;
+      if (ev){
+        html += "<h3>●予測に対する結果</h3>";
+        if (ev.prediction_summary) html += "<p>" + esc(ev.prediction_summary) + "</p>";
+        [["main_bet","本線"],["manbaken","万馬券枠"]].forEach(function(pair){
+          var b = ev[pair[0]];
+          if (!b) return;
+          if (b.hit === true || b.hit === false){
+            html += "<p>" + pair[1] + "：<span class='" + (b.hit ? "hit" : "miss") + "'>"
+              + (b.hit ? "的中" : "外れ") + "</span>　投資" + yen(b.stake_yen)
+              + "／払戻" + yen(b.return_yen)
+              + (b.roi_percent != null ? "／回収率" + esc(b.roi_percent) + "%" : "")
+              + "</p>";
+          } else if (b.note){
+            html += "<p>" + pair[1] + "：" + esc(b.note) + "</p>";
+          }
+        });
+      }
+      html += "</section>";
+    }
+    return html;
+  }
+
+  function renderPages(r){
+    var pages = r.display_pages || [r.display_text || ""];
+    page = Math.max(0, Math.min(page, pages.length - 1));
+    return "<div class='pager'>"
+      + "<button type='button' id='prev-page'" + (page === 0 ? " disabled" : "") + ">前のページ</button>"
+      + "<span>ページ " + (page+1) + " / " + pages.length + "</span>"
+      + "<button type='button' id='next-page'" + (page >= pages.length-1 ? " disabled" : "") + ">次のページ</button>"
+      + "</div><pre class='page'>" + esc(pages[page]) + "</pre>";
+  }
+
+  function render(){
+    if (!catalog) return;
+    var r = catalog.races[raceIndex];
+    if (!r) return;
+    Array.prototype.forEach.call(nav.children, function(btn, i){
+      btn.setAttribute("aria-pressed", i === raceIndex ? "true" : "false");
+    });
+    document.getElementById("mode-structured")
+      .setAttribute("aria-pressed", mode === "structured" ? "true" : "false");
+    document.getElementById("mode-pages")
+      .setAttribute("aria-pressed", mode === "pages" ? "true" : "false");
+    main.innerHTML = (mode === "pages") ? renderPages(r) : renderStructured(r);
+    var prev = document.getElementById("prev-page");
+    var next = document.getElementById("next-page");
+    if (prev) prev.addEventListener("click", function(){ page--; render(); });
+    if (next) next.addEventListener("click", function(){ page++; render(); });
+  }
+
+  function load(){
+    main.innerHTML = "<section><p>読み込み中...</p></section>";
+    fetch(apiPath + "?t=" + Date.now(), {cache: "no-store"})
+      .then(function(res){
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(data){
+        catalog = data;
+        document.getElementById("api-link").textContent =
+          new URL(apiPath, location.href).href;
+        if (data.updated_at)
+          document.getElementById("updated").textContent =
+            "（最終更新 " + data.updated_at + "）";
+        nav.innerHTML = "";
+        data.races.forEach(function(r, i){
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = r.menu_label || (r.race && r.race.title) || r.id;
+          btn.addEventListener("click", function(){
+            raceIndex = i; page = 0; render();
+          });
+          nav.appendChild(btn);
+        });
+        var di = data.races.findIndex(function(r){ return r.id === data.default_race_id; });
+        raceIndex = di >= 0 ? di : 0;
+        page = 0;
+        render();
+      })
+      .catch(function(err){
+        main.innerHTML = "<section><p>読み込みに失敗しました: "
+          + esc(err.message || err) + "</p></section>";
+      });
+  }
+
+  document.getElementById("mode-structured").addEventListener("click", function(){
+    mode = "structured"; render();
+  });
+  document.getElementById("mode-pages").addEventListener("click", function(){
+    mode = "pages"; page = 0; render();
+  });
+  document.getElementById("reload").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>
