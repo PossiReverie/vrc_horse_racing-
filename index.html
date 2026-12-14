@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>むぎのJRA G1予想</title>
-<meta name="description" content="JRA G1レースの予想勝率・印・解説・買い方結論をまとめたページ。VRChat用JSONと同じデータを表示します。">
+<title>JRA G1予想</title>
+<meta name="description" content="JRA G1レースの予想勝率・印・解説・買い方結論をまとめたページ。">
 <style>
   :root{
     --bg:#0d1b2e; --panel:#13273f; --panel2:#0f2136; --line:#274a6b;
@@ -73,16 +73,8 @@
 <body>
 <header>
   <div class="wrap">
-    <h1>むぎのJRA G1予想</h1>
-    <p class="sub">VRChat用JSONと同じデータを表示しています（JSON更新に自動で追随します）。<br>
-    固定URL: <a id="api-link" href="api/v1/keiba-g1.json">api/v1/keiba-g1.json</a>
-    <span id="updated"></span></p>
+    <h1>JRA G1予想</h1>
     <nav class="races" id="race-nav" aria-label="レース選択"></nav>
-    <div class="toolbar">
-      <button id="mode-structured" type="button" aria-pressed="true">整形表示</button>
-      <button id="mode-pages" type="button" aria-pressed="false">ページ表示（VRChatと同じ）</button>
-      <button id="reload" type="button">再読み込み</button>
-    </div>
   </div>
 </header>
 <main class="wrap" id="main">
@@ -95,7 +87,7 @@
 (function(){
   "use strict";
   var apiPath = "api/v1/keiba-g1.json";
-  var catalog = null, raceIndex = 0, page = 0, mode = "structured";
+  var catalog = null, raceIndex = 0;
   var main = document.getElementById("main");
   var nav = document.getElementById("race-nav");
 
@@ -265,15 +257,6 @@
     return html;
   }
 
-  function renderPages(r){
-    var pages = r.display_pages || [r.display_text || ""];
-    page = Math.max(0, Math.min(page, pages.length - 1));
-    return "<div class='pager'>"
-      + "<button type='button' id='prev-page'" + (page === 0 ? " disabled" : "") + ">前のページ</button>"
-      + "<span>ページ " + (page+1) + " / " + pages.length + "</span>"
-      + "<button type='button' id='next-page'" + (page >= pages.length-1 ? " disabled" : "") + ">次のページ</button>"
-      + "</div><pre class='page'>" + esc(pages[page]) + "</pre>";
-  }
 
   function render(){
     if (!catalog) return;
@@ -282,15 +265,7 @@
     Array.prototype.forEach.call(nav.children, function(btn, i){
       btn.setAttribute("aria-pressed", i === raceIndex ? "true" : "false");
     });
-    document.getElementById("mode-structured")
-      .setAttribute("aria-pressed", mode === "structured" ? "true" : "false");
-    document.getElementById("mode-pages")
-      .setAttribute("aria-pressed", mode === "pages" ? "true" : "false");
-    main.innerHTML = (mode === "pages") ? renderPages(r) : renderStructured(r);
-    var prev = document.getElementById("prev-page");
-    var next = document.getElementById("next-page");
-    if (prev) prev.addEventListener("click", function(){ page--; render(); });
-    if (next) next.addEventListener("click", function(){ page++; render(); });
+    main.innerHTML = renderStructured(r);
   }
 
   function load(){
@@ -302,24 +277,18 @@
       })
       .then(function(data){
         catalog = data;
-        document.getElementById("api-link").textContent =
-          new URL(apiPath, location.href).href;
-        if (data.updated_at)
-          document.getElementById("updated").textContent =
-            "（最終更新 " + data.updated_at + "）";
         nav.innerHTML = "";
         data.races.forEach(function(r, i){
           var btn = document.createElement("button");
           btn.type = "button";
           btn.textContent = r.menu_label || (r.race && r.race.title) || r.id;
           btn.addEventListener("click", function(){
-            raceIndex = i; page = 0; render();
+            raceIndex = i; render();
           });
           nav.appendChild(btn);
         });
         var di = data.races.findIndex(function(r){ return r.id === data.default_race_id; });
         raceIndex = di >= 0 ? di : 0;
-        page = 0;
         render();
       })
       .catch(function(err){
@@ -328,13 +297,6 @@
       });
   }
 
-  document.getElementById("mode-structured").addEventListener("click", function(){
-    mode = "structured"; render();
-  });
-  document.getElementById("mode-pages").addEventListener("click", function(){
-    mode = "pages"; page = 0; render();
-  });
-  document.getElementById("reload").addEventListener("click", load);
   load();
 })();
 </script>
