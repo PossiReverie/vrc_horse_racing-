@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
   "title": "むぎのJRA G1予想",
-  "updated_at": "2026-12-14T23:55:00+09:00",
+  "updated_at": "2026-12-15T00:20:00+09:00",
   "default_race_id": "2026-arima-kinen",
-  "race_count": 2,
+  "race_count": 4,
   "races": [
     {
       "id": "2026-arima-kinen",
@@ -11,6 +11,20 @@
       "status": "upcoming",
       "date": "2026-12-27",
       "title": "2026年有馬記念"
+    },
+    {
+      "id": "2026-hopeful-stakes",
+      "menu_label": "2026年ホープフルステークス",
+      "status": "upcoming",
+      "date": "2026-12-26",
+      "title": "2026年ホープフルステークス"
+    },
+    {
+      "id": "2026-asahi-hai-fs",
+      "menu_label": "2026年朝日杯フューチュリティステークス",
+      "status": "upcoming",
+      "date": "2026-12-20",
+      "title": "2026年朝日杯フューチュリティステークス"
     },
     {
       "id": "2026-japan-cup",
