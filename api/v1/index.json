@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "title": "むぎのJRA G1予想",
+  "updated_at": "2026-12-14T19:04:54+09:00",
+  "default_race_id": "2026-arima-kinen",
+  "race_count": 2,
+  "races": [
+    {
+      "id": "2026-arima-kinen",
+      "menu_label": "2026年有馬記念",
+      "status": "upcoming",
+      "date": "2026-12-27",
+      "title": "2026年有馬記念"
+    },
+    {
+      "id": "2026-japan-cup",
+      "menu_label": "2026年ジャパンカップ（結果あり）",
+      "status": "completed",
+      "date": null,
+      "title": "2026年ジャパンカップ"
+    }
+  ]
+}
