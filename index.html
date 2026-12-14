@@ -239,7 +239,7 @@
       if (ev){
         html += "<h3>●予測に対する結果</h3>";
         if (ev.prediction_summary) html += "<p>" + esc(ev.prediction_summary) + "</p>";
-        [["main_bet","本線"],["manbaken","万馬券枠"]].forEach(function(pair){
+        [["main_bet","本線（第1段階）"],["manbaken","万馬券枠"],["stage2_main_bet","本線（第2段階・最終版）"]].forEach(function(pair){
           var b = ev[pair[0]];
           if (!b) return;
           if (b.hit === true || b.hit === false){
@@ -252,6 +252,7 @@
             html += "<p>" + pair[1] + "：" + esc(b.note) + "</p>";
           }
         });
+        if (ev.stage2_note) html += "<p class='note'>" + esc(ev.stage2_note) + "</p>";
       }
       html += "</section>";
     }
