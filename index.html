@@ -191,6 +191,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         ["start","middle","finish"].forEach(function(k){
           if (c.phases[k]) html += "<p>" + esc(c.phases[k]) + "</p>";
         });
+        if (c.last_3f) html += "<p>" + esc(c.last_3f) + "</p>";
       }
       if (c.contenders)
         html += "<h3>３．有力馬の評価</h3><p>" + esc(c.contenders) + "</p>";
