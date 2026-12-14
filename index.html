@@ -108,10 +108,27 @@
       return (b.win_probability||0) - (a.win_probability||0);
     });
   }
-  function formationNames(list){
+  function formationNames(list, basis){
     return list.map(function(e){
+      if (basis === "popularity")
+        return horseLabel(e) + (e.popularity != null ? "（" + esc(e.popularity) + "番人気）" : "");
+      if (basis === "blend" && e.blend_probability != null)
+        return horseLabel(e) + "（ブレンド" + pct(e.blend_probability) + "）";
       return horseLabel(e) + "（勝率" + pct(e.win_probability) + "）";
     }).join("、") + "（" + list.length + "頭）";
+  }
+  function slotList(section, entrants, slots, basis){
+    if (section.slot_horses) return section.slot_horses;
+    var ranked = entrants.slice();
+    if (basis === "popularity")
+      ranked = ranked.filter(function(e){ return e.popularity != null; })
+        .sort(function(a,b){ return a.popularity - b.popularity; });
+    else if (basis === "blend")
+      ranked.sort(function(a,b){
+        return (b.blend_probability != null ? b.blend_probability : (b.win_probability||0))
+             - (a.blend_probability != null ? a.blend_probability : (a.win_probability||0));
+      });
+    return slots.map(function(sl){ return ranked.slice(sl[0]-1, sl[1]); });
   }
 
   function renderStructured(r){
@@ -181,16 +198,28 @@
     var bc = pred.betting_conclusion;
     if (bc && entrants.length){
       html += "<section><h2>●買い方結論</h2>";
-      if (bc.main){
-        html += "<h3>本線：" + esc(bc.main.bet_type) + "フォーメーション「"
-          + esc(bc.main.rule) + "」" + esc(bc.main.ticket_count) + "点"
-          + "（1点" + yen(bc.main.stake_per_ticket_yen) + "／合計"
-          + yen(bc.main.total_stake_yen) + "）</h3><ul>"
-          + "<li>1着：" + formationNames(entrants.slice(0,2)) + "</li>"
-          + "<li>2着：" + formationNames(entrants.slice(0,5)) + "</li></ul>";
+      var stage2 = (bc.stage2 && (bc.stage2.main || bc.stage2.manbaken)) ? bc.stage2 : null;
+      var mainSec = stage2 && stage2.main ? stage2.main : bc.main;
+      var manSec = stage2 && stage2.manbaken ? stage2.manbaken : bc.manbaken;
+      if (stage2 && stage2.label)
+        html += "<p class='note'>" + esc(stage2.label) + "</p>";
+      if (mainSec){
+        var mainBasis = mainSec.ranking_basis || (stage2 ? "blend" : "model");
+        var mainSlots = mainSec.slots || [[1,2],[1,5]];
+        html += "<h3>本線：" + esc(mainSec.bet_type) + "フォーメーション「"
+          + esc(mainSec.rule) + "」" + esc(mainSec.ticket_count) + "点"
+          + "（1点" + yen(mainSec.stake_per_ticket_yen) + "／合計"
+          + yen(mainSec.total_stake_yen) + "）</h3><ul>"
+          + slotList(mainSec, entrants, mainSlots, mainBasis).map(function(list, i){
+              return "<li>" + (i+1) + "着：" + formationNames(list, mainBasis) + "</li>";
+            }).join("") + "</ul>";
+        if (mainSec.skipped_tickets)
+          html += "<p class='note'>※見送り判定（期待値-50%未満）で"
+            + esc(mainSec.skipped_tickets) + "点を除外。</p>";
       }
-      if (bc.manbaken){
-        var mb = bc.manbaken;
+      if (manSec){
+        var mb = manSec;
+        var manBasis = mb.ranking_basis || (stage2 ? "popularity" : "model");
         var head = "万馬券枠：" + esc(mb.bet_type) + "フォーメーション「"
           + esc(mb.rule) + "」" + esc(mb.ticket_count) + "点"
           + "（1点" + yen(mb.stake_per_ticket_yen) + "／合計"
@@ -205,14 +234,22 @@
           html += "<h3>" + head + "</h3><p>荒れスコア確定後に判定。荒れスコア"
             + esc(mb.chaos_threshold) + "以上のレースだけ追加します。</p>";
         if (mb.included !== false){
-          var slots = mb.slots || [[1,3],[4,9],[1,10]];
-          html += "<ul>" + slots.map(function(sl, i){
-            return "<li>" + (i+1) + "着：" + formationNames(entrants.slice(sl[0]-1, sl[1])) + "</li>";
+          var slots = mb.slots || [[1,3],[4,7],[1,8]];
+          html += "<ul>" + slotList(mb, entrants, slots, manBasis).map(function(list, i){
+            return "<li>" + (i+1) + "着：" + formationNames(list, manBasis) + "</li>";
           }).join("") + "</ul>";
         }
       }
-      html += "<p class='note'>※フォーメーションの馬は人気ではなく予想勝率順で選定。</p>"
-        + (bc.note ? "<p class='note'>※" + esc(bc.note) + "</p>" : "")
+      if (stage2)
+        html += "<p class='note'>※本線はブレンド順位、万馬券枠は人気順で選定（万馬券枠には見送り判定を適用しない）。</p>";
+      else if (r.status === "completed")
+        html += "<p class='note'>※フォーメーションの馬は人気ではなく予想勝率順で選定。</p>";
+      else if (manSec && manSec.ranking_basis === "popularity")
+        html += "<p class='note'>※第1段階の暫定表示。本線は予想勝率順、万馬券枠はnetkeiba予想オッズによる暫定人気順で選定し、オッズ発売後の第2段階で本線はブレンド順位、万馬券枠は確定人気順に更新します。</p>";
+      else
+        html += "<p class='note'>※第1段階の暫定表示。フォーメーションの馬は予想勝率順で選定し、オッズ発売後の第2段階で本線はブレンド順位、万馬券枠は人気順に切り替わります。</p>";
+      var bcNote = (stage2 && stage2.note) ? stage2.note : bc.note;
+      html += (bcNote ? "<p class='note'>※" + esc(bcNote) + "</p>" : "")
         + "</section>";
     }
 
