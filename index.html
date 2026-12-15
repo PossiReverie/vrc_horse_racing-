@@ -152,6 +152,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       + (pred.note ? "<p class='note'>※" + esc(pred.note) + "</p>" : "")
       + "</section>";
 
+    if (r.update_schedule && r.update_schedule.length){
+      var statusLabels = {done:"実施済み", planned:"予定", not_applicable:"対象外（未実施）"};
+      var fmtDt = function(v){
+        if (!v) return "";
+        return String(v).split("／").map(function(part){
+          var m = part.match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+          return m ? (Number(m[1]) + "/" + Number(m[2]) + " " + m[3] + ":" + m[4]) : part;
+        }).join("／");
+      };
+      html += "<section><h2>●更新タイミング</h2>"
+        + "<table><thead><tr><th>段階</th><th>状態</th><th>タイミング</th>"
+        + "<th class='hide-sp'>更新内容</th></tr></thead><tbody>";
+      r.update_schedule.forEach(function(u){
+        var when = "";
+        if (u.status === "done" && u.updated_at) when = fmtDt(u.updated_at) + "更新";
+        else if (u.status === "planned" && u.planned_at) when = fmtDt(u.planned_at) + "予定";
+        html += "<tr><td>" + esc(u.label) + "</td><td>"
+          + esc(statusLabels[u.status] || u.status || "")
+          + (when ? "<br><span class='note'>" + esc(when) + "</span>" : "")
+          + "</td><td>" + esc(u.timing) + "</td>"
+          + "<td class='hide-sp'>" + esc(u.content) + "</td></tr>";
+      });
+      html += "</tbody></table>"
+        + (r.next_update ? "<p><strong>" + esc(r.next_update) + "</strong></p>" : "")
+        + "</section>";
+    }
+
     if (pred.marks && pred.marks.length){
       html += "<section><h2>●予測</h2><table><thead><tr>"
         + "<th>印</th><th>馬名</th><th class='num'>予想勝率</th><th class='hide-sp'>コメント</th>"
