@@ -45,6 +45,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   section h2{margin:.1rem 0 .7rem;font-size:1.15rem;color:var(--accent)}
   section h3{margin:1rem 0 .35rem;font-size:1rem;color:var(--accent2)}
   section h3:first-of-type{margin-top:.2rem}
+  section h4{margin:.9rem 0 .3rem;font-size:.98rem}
+  section h4:first-of-type{margin-top:.2rem}
   p{margin:.45rem 0}
   .race-head{font-size:1.35rem;font-weight:700;margin:.2rem 0 .1rem}
   .race-meta{color:var(--muted)}
@@ -149,19 +151,34 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       + "／投資" + yen(bet.stake_yen) + "／払戻" + yen(bet.return_yen)
       + "／回収率" + (bet.roi_percent != null ? bet.roi_percent + "%" : "-");
   }
-  function raceResultHtml(d){
+  function raceHeading(d){
     var date = d.date ? String(d.date).slice(5).replace("-", "/") : "";
-    var fin = (d.finishers || []).slice(0, 3).map(function(f){
-      return esc(f.place) + "着" + esc(f.horse)
-        + "（予想" + esc(f.prediction_mark || "無印") + "）";
-    }).join("、");
+    return "【" + date + " " + (d.title || "") + "】";
+  }
+  function raceBetHtml(d){
     var total = d.total || {};
-    return "<li><strong>" + esc(date + " " + (d.title || "")) + "</strong>"
-      + (fin ? "<br>" + fin : "")
-      + "<br>" + esc(betText("本線", d.main)) + "／" + esc(betText("万馬券枠", d.manbaken))
+    return "<p>" + esc(betText("本線", d.main))
+      + "<br>" + esc(betText("万馬券枠", d.manbaken))
       + "<br>合計：投資" + yen(total.stake_yen) + "／払戻" + yen(total.return_yen)
       + "／回収率" + (total.roi_percent != null ? esc(total.roi_percent) + "%" : "-")
-      + "</li>";
+      + "</p>";
+  }
+  function raceResultHtml(d){
+    var fin = (d.finishers || []).slice(0, 3).map(function(f){
+      return esc(f.place) + "着 "
+        + (f.post_number != null ? esc(f.post_number) + "番 " : "")
+        + esc(f.horse) + "（"
+        + (f.popularity != null ? esc(f.popularity) + "番人気／" : "")
+        + "予想" + esc(f.prediction_mark || "無印") + "）";
+    }).join("<br>");
+    return "<h4>" + esc(raceHeading(d)) + "</h4>"
+      + (fin ? "<p>" + fin + "</p>" : "")
+      + raceBetHtml(d);
+  }
+  function raceBreakdownHtml(d){
+    return "<h4>" + esc(raceHeading(d)) + " "
+      + (d.hit ? "<span class='hit'>的中</span>" : "<span class='miss'>外れ</span>")
+      + "</h4>" + raceBetHtml(d);
   }
   function cumulativeHtml(cum){
     if (!cum) return "";
@@ -173,21 +190,32 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         + "</td><td class='num'>" + (t.roi_percent != null ? esc(t.roi_percent) + "%" : "-")
         + "</td><td class='num'>" + esc(t.hit_races || 0) + "R</td></tr>";
     }
-    var html = "<section><h2>●直近3レースの予測結果・累計実績</h2>"
+    var html = "<section><h2>●直近3レースの予測結果</h2>"
+      + "<p class='note'>第2段階最終版で評価</p>";
+    if (cum.recent_races && cum.recent_races.length)
+      html += cum.recent_races.map(raceResultHtml).join("");
+    else
+      html += "<p>事前公開予想の結果はまだありません"
+        + "（朝日杯FS以降の結果確定後に、レースごとに表示）。</p>";
+    html += "</section>";
+    if (cum.reference_races && cum.reference_races.length)
+      html += "<section><h2>●参考（事後計算・累計対象外）</h2>"
+        + cum.reference_races.map(raceResultHtml).join("") + "</section>";
+    var breakdown = cum.breakdown_races || cum.races || [];
+    html += "<section><h2>●累計実績</h2>"
       + "<p>起点：" + esc(origin.label || "") + "。対象" + esc(cum.race_count || 0)
       + "レース、的中" + esc(cum.hit_race_count || 0) + "レース。</p>"
+      + "<h3>【レース別内訳】</h3>";
+    if (breakdown.length)
+      html += breakdown.map(raceBreakdownHtml).join("");
+    else
+      html += "<p>対象レースはまだありません"
+        + "（朝日杯FS以降の結果確定後に、レースごとに表示）。</p>";
+    html += "<h3>【累計合計】</h3>"
       + "<table><thead><tr><th>区分</th><th class='num'>投資</th><th class='num'>払戻</th>"
       + "<th class='num'>回収率</th><th class='num'>的中</th></tr></thead><tbody>"
       + fmt("本線", cum.main) + fmt("万馬券枠", cum.manbaken) + fmt("合計", cum.total)
       + "</tbody></table>";
-    if (cum.recent_races && cum.recent_races.length)
-      html += "<h3>直近3レース（第2段階最終版で評価）</h3><ul>"
-        + cum.recent_races.map(raceResultHtml).join("") + "</ul>";
-    else
-      html += "<p>直近3レース：事前公開予想の結果はまだありません（朝日杯FS以降の結果確定後に表示）。</p>";
-    if (cum.reference_races && cum.reference_races.length)
-      html += "<h3>参考（事後計算・累計対象外）</h3><ul>"
-        + cum.reference_races.map(raceResultHtml).join("") + "</ul>";
     if (origin.note) html += "<p class='note'>※" + esc(origin.note) + "</p>";
     return html + "</section>";
   }
