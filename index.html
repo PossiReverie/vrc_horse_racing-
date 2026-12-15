@@ -179,6 +179,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         + "</section>";
     }
 
+    var wf = r.weather_forecast;
+    if (wf){
+      html += "<section><h2>●天気・馬場予測</h2>";
+      if (wf.summary) html += "<p>" + esc(wf.summary) + "</p>";
+      if (wf.going_prediction)
+        html += "<p><strong>馬場予測：" + esc(wf.going_prediction) + "</strong></p>";
+      if (wf.impact) html += "<p>影響：" + esc(wf.impact) + "</p>";
+      var wmeta = [];
+      if (wf.source) wmeta.push("出典：" + wf.source);
+      if (wf.fetched_at) wmeta.push(String(wf.fetched_at).replace("T", " ").slice(0, 16) + "取得");
+      if (wmeta.length) html += "<p class='note'>※" + esc(wmeta.join("、")) + "。</p>";
+      if (wf.note) html += "<p class='note'>※" + esc(wf.note) + "</p>";
+      html += "</section>";
+    }
+
     if (pred.marks && pred.marks.length){
       html += "<section><h2>●予測</h2><table><thead><tr>"
         + "<th>印</th><th>馬名</th><th class='num'>予想勝率</th><th class='hide-sp'>コメント</th>"
