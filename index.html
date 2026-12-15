@@ -167,18 +167,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var entrants = sortedEntrants(pred);
     if (entrants.length){
       var max = entrants[0].win_probability || 1;
-      html += "<section><h2>●全馬予想勝率</h2>"
+      html += "<section><h2>●全馬予想勝率・3着以内率</h2>"
         + (pred.entrants_label ? "<p class='note'>" + esc(pred.entrants_label) + "</p>" : "")
         + "<table><thead><tr><th class='num'>順位</th><th>馬名</th><th>予想勝率</th>"
+        + "<th class='num'>3着以内率</th>"
         + "<th class='num hide-sp'>人気</th></tr></thead><tbody>";
       entrants.forEach(function(e, i){
         var w = Math.max(1, Math.round((e.win_probability||0) / max * 100));
         html += "<tr><td class='num'>" + (i+1) + "位</td><td>" + horseLabel(e) + "</td>"
           + "<td><div class='probbar'><div class='track'><div class='fill' style='width:"
           + w + "%'></div></div><span class='val'>" + pct(e.win_probability) + "</span></div></td>"
+          + "<td class='num'>" + pct(e.top3_probability) + "</td>"
           + "<td class='num hide-sp'>" + (e.popularity != null ? esc(e.popularity) + "人気" : "-") + "</td></tr>";
       });
-      html += "</tbody></table></section>";
+      html += "</tbody></table>";
+      var top3Meta = pred.top3_probability;
+      if (top3Meta){
+        html += "<p class='note'>※3着以内率は"
+          + (top3Meta.basis === "blend" ? "第2段階ブレンド勝率" : "モデル勝率")
+          + "からHarville型モデルで導出した推定値。"
+          + "低確率帯では過大評価傾向があるため目安として読むこと。</p>";
+      }
+      html += "</section>";
     }
 
     var c = pred.commentary;
