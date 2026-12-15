@@ -368,6 +368,50 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         + "</section>";
     }
 
+    var training = pred.training_weight;
+    var trainingEntrants = entrants.filter(function(e){
+      return e.training_probability != null;
+    }).sort(function(a,b){ return b.training_probability - a.training_probability; });
+    if (training){
+      html += "<section><h2>●調教後馬体重版確率（別枠）</h2>";
+      if (training.label) html += "<p class='note'>" + esc(training.label) + "</p>";
+      if (training.status === "unpublished" || !trainingEntrants.length){
+        html += "<p>" + esc(training.status_label
+          || "調教後馬体重は未発表（木曜17時発表後に更新）。") + "</p>";
+      } else {
+        var trainingBaseLabel = training.basis === "blend" ? "第2段階比" : "モデル比";
+        html += "<table><thead><tr><th class='num'>順位</th><th>馬名</th>"
+          + "<th class='num'>調教後版勝率</th><th class='num'>3着以内率</th>"
+          + "<th class='num hide-sp'>調教後馬体重</th><th class='hide-sp'>"
+          + trainingBaseLabel + "</th>"
+          + "</tr></thead><tbody>";
+        trainingEntrants.forEach(function(e, i){
+          var rank = e.training_rank != null ? e.training_rank : i + 1;
+          var change = "-";
+          if (e.training_base_rank != null){
+            var diff = e.training_base_rank - rank;
+            change = diff > 0 ? e.training_base_rank + "位から" + diff + "つ上昇"
+              : diff < 0 ? e.training_base_rank + "位から" + (-diff) + "つ下降"
+              : e.training_base_rank + "位（変動なし）";
+          }
+          html += "<tr><td class='num'>" + esc(rank) + "位</td><td>" + horseLabel(e)
+            + "</td><td class='num'>" + pct(e.training_probability) + "</td>"
+            + "<td class='num'>" + pct(e.training_top3_probability) + "</td>"
+            + "<td class='num hide-sp'>"
+            + (e.training_weight_kg != null ? esc(e.training_weight_kg) + "kg" : "-") + "</td>"
+            + "<td class='hide-sp'>" + esc(change) + "</td></tr>";
+        });
+        html += "</tbody></table>";
+        if (training.rank_changes && training.rank_changes.length)
+          html += "<p>順位変動：" + training.rank_changes.map(esc).join("／") + "</p>";
+        if (training.skip_impact)
+          html += "<p>見送り判定への影響：" + esc(training.skip_impact) + "</p>";
+      }
+      if (training.method) html += "<p class='note'>※" + esc(training.method) + "。</p>";
+      if (training.note) html += "<p class='note'>※" + esc(training.note) + "</p>";
+      html += "</section>";
+    }
+
     var stage3 = pred.stage3;
     var stage3Entrants = entrants.filter(function(e){
       return e.stage3_probability != null;
