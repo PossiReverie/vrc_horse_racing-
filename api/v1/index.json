@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
   "title": "むぎのJRA G1予想",
-  "updated_at": "2026-12-15T14:35:00+09:00",
+  "updated_at": "2026-12-15T17:00:00+09:00",
   "default_race_id": "2026-arima-kinen",
-  "race_count": 4,
+  "race_count": 6,
   "cumulative_results": {
     "origin": {
       "label": "事前公開予想の開始時点（2026年朝日杯FS以降）",
@@ -36,9 +36,138 @@
     },
     "races": [],
     "breakdown_races": [],
-    "recent_races": [],
-    "reference_races": [
+    "recent_races": [
       {
+        "prediction_type": "pseudo",
+        "id": "2026-hanshin-juvenile-fillies",
+        "title": "2026年阪神ジュベナイルフィリーズ",
+        "date": "2026-12-13",
+        "hit": true,
+        "finishers": [
+          {
+            "place": 1,
+            "horse": "ジーティーマイカ",
+            "post_number": 1,
+            "popularity": 1,
+            "prediction_mark": "◎"
+          },
+          {
+            "place": 2,
+            "horse": "シルバーウィル",
+            "post_number": 5,
+            "popularity": 6,
+            "prediction_mark": "☆"
+          },
+          {
+            "place": 3,
+            "horse": "プルヴィナル",
+            "post_number": 9,
+            "popularity": 2,
+            "prediction_mark": "○"
+          },
+          {
+            "place": 4,
+            "horse": "ルークウォーム",
+            "post_number": 7,
+            "popularity": 3,
+            "prediction_mark": "△"
+          },
+          {
+            "place": 5,
+            "horse": "ラプチュラス",
+            "post_number": 2,
+            "popularity": 15,
+            "prediction_mark": null
+          }
+        ],
+        "main": {
+          "hit": false,
+          "stake_yen": 4000,
+          "return_yen": 0,
+          "profit_yen": -4000,
+          "roi_percent": 0.0
+        },
+        "manbaken": {
+          "hit": true,
+          "stake_yen": 7200,
+          "return_yen": 12890,
+          "profit_yen": 5690,
+          "roi_percent": 179.0
+        },
+        "total": {
+          "stake_yen": 11200,
+          "return_yen": 12890,
+          "profit_yen": 1690,
+          "roi_percent": 115.1
+        }
+      },
+      {
+        "prediction_type": "pseudo",
+        "id": "2026-champions-cup",
+        "title": "2026年チャンピオンズカップ",
+        "date": "2026-12-06",
+        "hit": true,
+        "finishers": [
+          {
+            "place": 1,
+            "horse": "ミッキーファイト",
+            "post_number": 11,
+            "popularity": 1,
+            "prediction_mark": "◎"
+          },
+          {
+            "place": 2,
+            "horse": "ウィルソンテソーロ",
+            "post_number": 12,
+            "popularity": 4,
+            "prediction_mark": "△"
+          },
+          {
+            "place": 3,
+            "horse": "パイロマンサー",
+            "post_number": 4,
+            "popularity": 7,
+            "prediction_mark": "○"
+          },
+          {
+            "place": 4,
+            "horse": "ラムジェット",
+            "post_number": 7,
+            "popularity": 10,
+            "prediction_mark": null
+          },
+          {
+            "place": 5,
+            "horse": "ロードクロンヌ",
+            "post_number": 10,
+            "popularity": 5,
+            "prediction_mark": "押さえ"
+          }
+        ],
+        "main": {
+          "hit": true,
+          "stake_yen": 3000,
+          "return_yen": 4700,
+          "profit_yen": 1700,
+          "roi_percent": 156.7
+        },
+        "manbaken": {
+          "hit": null,
+          "stake_yen": 0,
+          "return_yen": 0,
+          "profit_yen": 0,
+          "roi_percent": null,
+          "note": "荒れスコア23（代理定義）で基準35未満のため追加なし。投資0円。"
+        },
+        "total": {
+          "stake_yen": 3000,
+          "return_yen": 4700,
+          "profit_yen": 1700,
+          "roi_percent": 156.7
+        }
+      },
+      {
+        "prediction_type": "pseudo",
         "id": "2026-japan-cup",
         "title": "2026年ジャパンカップ",
         "date": "2026-11-29",
@@ -93,7 +222,7 @@
           "return_yen": 0,
           "profit_yen": 0,
           "roi_percent": null,
-          "note": "荒れスコア15（基準35未満）のため追加なし。投資0円。"
+          "note": "荒れスコア15（代理定義）で基準35未満のため追加なし。投資0円。"
         },
         "total": {
           "stake_yen": 4000,
@@ -103,7 +232,204 @@
         }
       }
     ],
-    "reference_note": "参考表示（事後計算）は累計実績・直近3レースに含めない。"
+    "recent_note": "直近3レースは事前公開予想の結果を優先して表示し、不足分は擬似事前予測（事後計算・参考）で補う。擬似事前予測は累計実績に含めない。",
+    "reference_races": [
+      {
+        "prediction_type": "pseudo",
+        "id": "2026-hanshin-juvenile-fillies",
+        "title": "2026年阪神ジュベナイルフィリーズ",
+        "date": "2026-12-13",
+        "hit": true,
+        "finishers": [
+          {
+            "place": 1,
+            "horse": "ジーティーマイカ",
+            "post_number": 1,
+            "popularity": 1,
+            "prediction_mark": "◎"
+          },
+          {
+            "place": 2,
+            "horse": "シルバーウィル",
+            "post_number": 5,
+            "popularity": 6,
+            "prediction_mark": "☆"
+          },
+          {
+            "place": 3,
+            "horse": "プルヴィナル",
+            "post_number": 9,
+            "popularity": 2,
+            "prediction_mark": "○"
+          },
+          {
+            "place": 4,
+            "horse": "ルークウォーム",
+            "post_number": 7,
+            "popularity": 3,
+            "prediction_mark": "△"
+          },
+          {
+            "place": 5,
+            "horse": "ラプチュラス",
+            "post_number": 2,
+            "popularity": 15,
+            "prediction_mark": null
+          }
+        ],
+        "main": {
+          "hit": false,
+          "stake_yen": 4000,
+          "return_yen": 0,
+          "profit_yen": -4000,
+          "roi_percent": 0.0
+        },
+        "manbaken": {
+          "hit": true,
+          "stake_yen": 7200,
+          "return_yen": 12890,
+          "profit_yen": 5690,
+          "roi_percent": 179.0
+        },
+        "total": {
+          "stake_yen": 11200,
+          "return_yen": 12890,
+          "profit_yen": 1690,
+          "roi_percent": 115.1
+        }
+      },
+      {
+        "prediction_type": "pseudo",
+        "id": "2026-champions-cup",
+        "title": "2026年チャンピオンズカップ",
+        "date": "2026-12-06",
+        "hit": true,
+        "finishers": [
+          {
+            "place": 1,
+            "horse": "ミッキーファイト",
+            "post_number": 11,
+            "popularity": 1,
+            "prediction_mark": "◎"
+          },
+          {
+            "place": 2,
+            "horse": "ウィルソンテソーロ",
+            "post_number": 12,
+            "popularity": 4,
+            "prediction_mark": "△"
+          },
+          {
+            "place": 3,
+            "horse": "パイロマンサー",
+            "post_number": 4,
+            "popularity": 7,
+            "prediction_mark": "○"
+          },
+          {
+            "place": 4,
+            "horse": "ラムジェット",
+            "post_number": 7,
+            "popularity": 10,
+            "prediction_mark": null
+          },
+          {
+            "place": 5,
+            "horse": "ロードクロンヌ",
+            "post_number": 10,
+            "popularity": 5,
+            "prediction_mark": "押さえ"
+          }
+        ],
+        "main": {
+          "hit": true,
+          "stake_yen": 3000,
+          "return_yen": 4700,
+          "profit_yen": 1700,
+          "roi_percent": 156.7
+        },
+        "manbaken": {
+          "hit": null,
+          "stake_yen": 0,
+          "return_yen": 0,
+          "profit_yen": 0,
+          "roi_percent": null,
+          "note": "荒れスコア23（代理定義）で基準35未満のため追加なし。投資0円。"
+        },
+        "total": {
+          "stake_yen": 3000,
+          "return_yen": 4700,
+          "profit_yen": 1700,
+          "roi_percent": 156.7
+        }
+      },
+      {
+        "prediction_type": "pseudo",
+        "id": "2026-japan-cup",
+        "title": "2026年ジャパンカップ",
+        "date": "2026-11-29",
+        "hit": true,
+        "finishers": [
+          {
+            "place": 1,
+            "horse": "オンブズマン",
+            "post_number": 8,
+            "popularity": 1,
+            "prediction_mark": "△"
+          },
+          {
+            "place": 2,
+            "horse": "カランダガン",
+            "post_number": 9,
+            "popularity": 2,
+            "prediction_mark": "▲"
+          },
+          {
+            "place": 3,
+            "horse": "ダノンデサイル",
+            "post_number": 16,
+            "popularity": 3,
+            "prediction_mark": "○"
+          },
+          {
+            "place": 4,
+            "horse": "マスカレードボール",
+            "post_number": 6,
+            "popularity": 4,
+            "prediction_mark": "△"
+          },
+          {
+            "place": 5,
+            "horse": "クロワデュノール",
+            "post_number": 4,
+            "popularity": 5,
+            "prediction_mark": "◎"
+          }
+        ],
+        "main": {
+          "hit": true,
+          "stake_yen": 4000,
+          "return_yen": 6750,
+          "profit_yen": 2750,
+          "roi_percent": 168.8
+        },
+        "manbaken": {
+          "hit": null,
+          "stake_yen": 0,
+          "return_yen": 0,
+          "profit_yen": 0,
+          "roi_percent": null,
+          "note": "荒れスコア15（代理定義）で基準35未満のため追加なし。投資0円。"
+        },
+        "total": {
+          "stake_yen": 4000,
+          "return_yen": 6750,
+          "profit_yen": 2750,
+          "roi_percent": 168.8
+        }
+      }
+    ],
+    "reference_note": "擬似事前予測（事後計算）は累計実績に含めない。"
   },
   "races": [
     {
@@ -126,6 +452,20 @@
       "status": "upcoming",
       "date": "2026-12-20",
       "title": "2026年朝日杯フューチュリティステークス"
+    },
+    {
+      "id": "2026-hanshin-juvenile-fillies",
+      "menu_label": "2026年阪神ジュベナイルフィリーズ（結果あり）",
+      "status": "completed",
+      "date": "2026-12-13",
+      "title": "2026年阪神ジュベナイルフィリーズ"
+    },
+    {
+      "id": "2026-champions-cup",
+      "menu_label": "2026年チャンピオンズカップ（結果あり）",
+      "status": "completed",
+      "date": "2026-12-06",
+      "title": "2026年チャンピオンズカップ"
     },
     {
       "id": "2026-japan-cup",

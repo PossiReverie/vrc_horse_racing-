@@ -192,15 +192,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
     var html = "<section><h2>●直近3レースの予測結果</h2>"
       + "<p class='note'>第2段階最終版で評価</p>";
-    if (cum.recent_races && cum.recent_races.length)
-      html += cum.recent_races.map(raceResultHtml).join("");
+    var recent = cum.recent_races || [];
+    if (recent.some(function(d){ return d.prediction_type === "pseudo"; }))
+      html += "<p class='note'>事前公開予想の結果がまだ3レースに満たないため、"
+        + "不足分は擬似事前予測（事後計算・参考）で補って表示。"
+        + "事前公開予想の結果が増えたらそちらを優先する。</p>";
+    if (recent.length)
+      html += recent.map(function(d){
+        return raceResultHtml(d)
+          + (d.prediction_type === "pseudo"
+             ? "<p class='note'>※擬似事前予測（事後計算・累計対象外）</p>" : "");
+      }).join("");
     else
       html += "<p>事前公開予想の結果はまだありません"
         + "（朝日杯FS以降の結果確定後に、レースごとに表示）。</p>";
     html += "</section>";
-    if (cum.reference_races && cum.reference_races.length)
-      html += "<section><h2>●参考（事後計算・累計対象外）</h2>"
-        + cum.reference_races.map(raceResultHtml).join("") + "</section>";
     var breakdown = cum.breakdown_races || cum.races || [];
     html += "<section><h2>●累計実績</h2>"
       + "<p>起点：" + esc(origin.label || "") + "。対象" + esc(cum.race_count || 0)
