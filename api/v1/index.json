@@ -473,6 +473,13 @@
       "status": "completed",
       "date": "2026-11-29",
       "title": "2026年ジャパンカップ"
+    },
+    {
+      "id": "cumulative-results",
+      "menu_label": "累計実績",
+      "status": "cumulative",
+      "date": null,
+      "title": "累計実績"
     }
   ]
 }

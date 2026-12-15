@@ -235,8 +235,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       + "<div class='race-meta'>" + esc(meta) + "</div>"
       + (pred.note ? "<p class='note'>※" + esc(pred.note) + "</p>" : "")
       + "</section>";
-    html += cumulativeHtml(catalog && catalog.cumulative_results);
-
     if (r.update_schedule && r.update_schedule.length){
       var statusLabels = {done:"実施済み", planned:"予定", not_applicable:"対象外（未実施）"};
       var fmtDt = function(v){
@@ -534,7 +532,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     Array.prototype.forEach.call(nav.children, function(btn, i){
       btn.setAttribute("aria-pressed", i === raceIndex ? "true" : "false");
     });
-    main.innerHTML = renderStructured(r);
+    if (r.type === "cumulative" || r.id === "cumulative-results"){
+      main.innerHTML = "<section><div class='race-head'>累計実績</div></section>"
+        + cumulativeHtml(r.cumulative_results
+            || (catalog && catalog.cumulative_results));
+    } else {
+      main.innerHTML = renderStructured(r);
+    }
   }
 
   function load(){
