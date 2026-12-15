@@ -275,6 +275,43 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         + "</section>";
     }
 
+    var stage3 = pred.stage3;
+    var stage3Entrants = entrants.filter(function(e){
+      return e.stage3_probability != null;
+    }).sort(function(a,b){ return b.stage3_probability - a.stage3_probability; });
+    if (stage3 && stage3Entrants.length){
+      html += "<section><h2>●第3段階（当日版確率）</h2>";
+      if (stage3.label) html += "<p class='note'>" + esc(stage3.label) + "</p>";
+      html += "<table><thead><tr><th class='num'>順位</th><th>馬名</th>"
+        + "<th class='num'>当日版勝率</th><th class='num'>3着以内率</th>"
+        + "<th class='num hide-sp'>馬体重</th><th class='hide-sp'>第2段階比</th>"
+        + "</tr></thead><tbody>";
+      stage3Entrants.forEach(function(e, i){
+        var rank = e.stage3_rank != null ? e.stage3_rank : i + 1;
+        var change = "-";
+        if (e.blend_rank != null){
+          var diff = e.blend_rank - rank;
+          change = diff > 0 ? e.blend_rank + "位から" + diff + "つ上昇"
+            : diff < 0 ? e.blend_rank + "位から" + (-diff) + "つ下降"
+            : e.blend_rank + "位（変動なし）";
+        }
+        html += "<tr><td class='num'>" + esc(rank) + "位</td><td>" + horseLabel(e)
+          + "</td><td class='num'>" + pct(e.stage3_probability) + "</td>"
+          + "<td class='num'>" + pct(e.stage3_top3_probability) + "</td>"
+          + "<td class='num hide-sp'>"
+          + (e.body_weight_kg != null ? esc(e.body_weight_kg) + "kg" : "-") + "</td>"
+          + "<td class='hide-sp'>" + esc(change) + "</td></tr>";
+      });
+      html += "</tbody></table>";
+      if (stage3.rank_changes && stage3.rank_changes.length)
+        html += "<p>順位変動：" + stage3.rank_changes.map(esc).join("／") + "</p>";
+      if (stage3.skip_impact)
+        html += "<p>見送り判定への影響：" + esc(stage3.skip_impact) + "</p>";
+      if (stage3.method) html += "<p class='note'>※" + esc(stage3.method) + "。</p>";
+      if (stage3.note) html += "<p class='note'>※" + esc(stage3.note) + "</p>";
+      html += "</section>";
+    }
+
     if (r.result){
       var res = r.result;
       html += "<section><h2>●結果</h2>";
