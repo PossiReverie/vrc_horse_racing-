@@ -619,7 +619,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var error = document.getElementById("pw-error");
     var ym = jstYearMonth();
     var authed = false;
-    try { authed = sessionStorage.getItem("keiba-g1-auth") === ym; } catch (e) {}
+    try { sessionStorage.removeItem("keiba-g1-auth"); } catch (e) {}
+    try {
+      var saved = JSON.parse(localStorage.getItem("keiba-g1-auth") || "null");
+      authed = !!(saved && saved.ym === ym
+        && typeof saved.ts === "number"
+        && Date.now() - saved.ts < 60 * 60 * 1000);
+      if (!authed) localStorage.removeItem("keiba-g1-auth");
+    } catch (e) {}
     if (authed){
       gate.hidden = true;
       load();
@@ -646,7 +653,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       sha256Hex(input.value)
         .then(function(hash){
           if (expectedHash && hash === expectedHash){
-            try { sessionStorage.setItem("keiba-g1-auth", ym); } catch (e) {}
+            try {
+              localStorage.setItem("keiba-g1-auth",
+                JSON.stringify({ym: ym, ts: Date.now()}));
+            } catch (e) {}
             gate.hidden = true;
             load();
           } else {
