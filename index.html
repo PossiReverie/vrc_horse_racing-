@@ -122,7 +122,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script>
 (function(){
   "use strict";
-  var apiPath = "api/v1/keiba-g1.json";
+  var encPath = "api/v1/keiba-g1.enc.json";
   var catalog = null, raceIndex = 0;
   var main = document.getElementById("main");
   var nav = document.getElementById("race-nav");
@@ -564,33 +564,78 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
   }
 
-  function load(){
-    main.innerHTML = "<section><p>読み込み中...</p></section>";
-    fetch(apiPath + "?t=" + Date.now(), {cache: "no-store"})
+  function renderCatalog(data){
+    catalog = data;
+    nav.innerHTML = "";
+    data.races.forEach(function(r, i){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = r.menu_label || (r.race && r.race.title) || r.id;
+      btn.addEventListener("click", function(){
+        raceIndex = i; render();
+      });
+      nav.appendChild(btn);
+    });
+    var di = data.races.findIndex(function(r){ return r.id === data.default_race_id; });
+    raceIndex = di >= 0 ? di : 0;
+    render();
+  }
+
+  function b64ToBytes(b64){
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function bytesToB64(bytes){
+    var bin = "";
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function fetchEncrypted(){
+    return fetch(encPath + "?t=" + Date.now(), {cache: "no-store"})
       .then(function(res){
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
-      })
-      .then(function(data){
-        catalog = data;
-        nav.innerHTML = "";
-        data.races.forEach(function(r, i){
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.textContent = r.menu_label || (r.race && r.race.title) || r.id;
-          btn.addEventListener("click", function(){
-            raceIndex = i; render();
-          });
-          nav.appendChild(btn);
-        });
-        var di = data.races.findIndex(function(r){ return r.id === data.default_race_id; });
-        raceIndex = di >= 0 ? di : 0;
-        render();
-      })
-      .catch(function(err){
-        main.innerHTML = "<section><p>読み込みに失敗しました: "
-          + esc(err.message || err) + "</p></section>";
       });
+  }
+  function decryptWithRawKey(enc, rawKey){
+    return crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"])
+      .then(function(key){
+        return crypto.subtle.decrypt(
+          {name: "AES-GCM", iv: b64ToBytes(enc.iv)}, key,
+          b64ToBytes(enc.ciphertext));
+      })
+      .then(function(buf){
+        return JSON.parse(new TextDecoder().decode(buf));
+      });
+  }
+  // Password check is the decryption itself: the data key is wrapped
+  // with each monthly password (PBKDF2-SHA256 + AES-256-GCM).
+  function decryptWithPassword(password, ym){
+    return fetchEncrypted().then(function(enc){
+      var wrapped = enc.wrapped_keys && enc.wrapped_keys[ym];
+      if (!wrapped) throw new Error("no-key-for-month");
+      return crypto.subtle.importKey(
+          "raw", new TextEncoder().encode(password), "PBKDF2", false,
+          ["deriveKey"])
+        .then(function(base){
+          return crypto.subtle.deriveKey(
+            {name: "PBKDF2", salt: b64ToBytes(wrapped.salt),
+             iterations: enc.iterations, hash: "SHA-256"},
+            base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+        })
+        .then(function(kek){
+          return crypto.subtle.decrypt(
+            {name: "AES-GCM", iv: b64ToBytes(wrapped.iv)}, kek,
+            b64ToBytes(wrapped.wrapped));
+        })
+        .then(function(rawKeyBuf){
+          var rawKey = new Uint8Array(rawKeyBuf);
+          return decryptWithRawKey(enc, rawKey).then(function(data){
+            return {data: data, rawKeyB64: bytesToB64(rawKey)};
+          });
+        });
+    });
   }
 
   function jstYearMonth(){
@@ -604,69 +649,60 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
     return yy + mm;
   }
-  function sha256Hex(text){
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
-      .then(function(buf){
-        return Array.prototype.map.call(new Uint8Array(buf), function(b){
-          return ("0" + b.toString(16)).slice(-2);
-        }).join("");
-      });
-  }
   function initGate(){
     var gate = document.getElementById("pw-gate");
     var form = document.getElementById("pw-form");
     var input = document.getElementById("pw-input");
     var error = document.getElementById("pw-error");
     var ym = jstYearMonth();
-    var authed = false;
     try { sessionStorage.removeItem("keiba-g1-auth"); } catch (e) {}
+    var saved = null;
     try {
-      var saved = JSON.parse(localStorage.getItem("keiba-g1-auth") || "null");
-      authed = !!(saved && saved.ym === ym
-        && typeof saved.ts === "number"
-        && Date.now() - saved.ts < 60 * 60 * 1000);
-      if (!authed) localStorage.removeItem("keiba-g1-auth");
-    } catch (e) {}
-    if (authed){
-      gate.hidden = true;
-      load();
-      return;
-    }
-    input.focus();
-    var monthlyHashes = {
-      "2612": "b3e7de5e387fc86ee0e39ed3b5980954a5204d231b66799b3afc23cd76ed2fbf",
-      "2701": "3f66f829105cd6a5931f23fe8232a2d1eee78818e506002f5df295d9531a24ed",
-      "2702": "9f321d9994ad76451d4e82f7a9aadc9efff0d6176939f65d3e6cffe986952173",
-      "2703": "dd01032124786032643bb61b0dedbd20cb68bb60eaf796883dcbdc4140b3ec9b",
-      "2704": "5e05f8900178acad6f26a89f4cf952b830205bbef8505cb23c4d907cff82fad4",
-      "2705": "161f877771f252fe01d374e103b28b711e467cfcad0841e3ae9e278bfbebec88",
-      "2706": "c7d3bb7e6ad949088a1f7a2639f0e1f5a890908ab60173f86601c3d040fcd18a",
-      "2707": "331f2a44a4a847e05694ca09fed38c3a16337917abdeee294c13a0cd5310e875",
-      "2708": "5d09abd0538692400c51318237fdf84d89abed4a7f206f3cce9f007647f669e2",
-      "2709": "b9dce38264da7e26ee9a36b106c1a99fa7f5c0f60ce1e0c7661256a532964105",
-      "2710": "1bfb69bed4a3dc7f5925517229afa2da5814457d1405fc52d919117c4b270fbb",
-      "2711": "2dd96386633f008d58727985807defeddec05ca984885ee60c2e9300f6c82ad8"
-};
-    form.addEventListener("submit", function(ev){
-      ev.preventDefault();
-      var expectedHash = monthlyHashes[ym];
-      sha256Hex(input.value)
-        .then(function(hash){
-          if (expectedHash && hash === expectedHash){
-            try {
-              localStorage.setItem("keiba-g1-auth",
-                JSON.stringify({ym: ym, ts: Date.now()}));
-            } catch (e) {}
-            gate.hidden = true;
-            load();
-          } else {
-            error.textContent = "パスワードが違います";
-            input.value = "";
-            input.focus();
-          }
+      saved = JSON.parse(localStorage.getItem("keiba-g1-auth") || "null");
+      if (!(saved && saved.ym === ym && saved.key
+            && typeof saved.ts === "number"
+            && Date.now() - saved.ts < 60 * 60 * 1000)){
+        localStorage.removeItem("keiba-g1-auth");
+        saved = null;
+      }
+    } catch (e) { saved = null; }
+    if (saved){
+      // 1-hour login retention: only the data key is kept (never the
+      // password). If the catalog was regenerated meanwhile the key
+      // no longer fits and we fall back to the password prompt.
+      fetchEncrypted()
+        .then(function(enc){
+          return decryptWithRawKey(enc, b64ToBytes(saved.key));
+        })
+        .then(function(data){
+          gate.hidden = true;
+          renderCatalog(data);
         })
         .catch(function(){
-          error.textContent = "確認できませんでした";
+          try { localStorage.removeItem("keiba-g1-auth"); } catch (e) {}
+          input.focus();
+        });
+    } else {
+      input.focus();
+    }
+    form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      error.textContent = "";
+      decryptWithPassword(input.value, ym)
+        .then(function(result){
+          try {
+            localStorage.setItem("keiba-g1-auth", JSON.stringify(
+              {ym: ym, ts: Date.now(), key: result.rawKeyB64}));
+          } catch (e) {}
+          gate.hidden = true;
+          renderCatalog(result.data);
+        })
+        .catch(function(err){
+          error.textContent = (err && /^HTTP/.test(err.message || ""))
+            ? "読み込みに失敗しました"
+            : "パスワードが違います";
+          input.value = "";
+          input.focus();
         });
     });
   }
