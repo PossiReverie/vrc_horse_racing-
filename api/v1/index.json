@@ -11,31 +11,161 @@
       "from_date": "2026-12-20",
       "note": "ジャパンカップの事後計算は累計に含めない。第2段階最終版で評価し、評価は第3段階適用後の最終結論（第3段階がなければ第2段階最終版）で行う。調教後馬体重版は参考表示のため評価に含めない。"
     },
-    "race_count": 0,
+    "race_count": 1,
     "hit_race_count": 0,
     "main": {
-      "stake_yen": 0,
+      "stake_yen": 3500,
       "return_yen": 0,
-      "profit_yen": 0,
-      "roi_percent": null,
+      "profit_yen": -3500,
+      "roi_percent": 0.0,
       "hit_races": 0
     },
     "manbaken": {
-      "stake_yen": 0,
+      "stake_yen": 4500,
       "return_yen": 0,
-      "profit_yen": 0,
-      "roi_percent": null,
+      "profit_yen": -4500,
+      "roi_percent": 0.0,
       "hit_races": 0
     },
     "total": {
-      "stake_yen": 0,
+      "stake_yen": 8000,
       "return_yen": 0,
-      "profit_yen": 0,
-      "roi_percent": null,
+      "profit_yen": -8000,
+      "roi_percent": 0.0,
       "hit_races": 0
     },
-    "races": [],
-    "breakdown_races": [],
+    "races": [
+      {
+        "prediction_type": "pre_published",
+        "id": "2026-asahi-hai-fs",
+        "title": "2026年朝日杯フューチュリティステークス",
+        "date": "2026-12-20",
+        "hit": false,
+        "finishers": [
+          {
+            "place": 1,
+            "horse": "シェフザーデ",
+            "post_number": 13,
+            "popularity": 2,
+            "prediction_mark": "☆"
+          },
+          {
+            "place": 2,
+            "horse": "ディープリメンバー",
+            "post_number": 18,
+            "popularity": 13,
+            "prediction_mark": null
+          },
+          {
+            "place": 3,
+            "horse": "カレンハウ",
+            "post_number": 9,
+            "popularity": 7,
+            "prediction_mark": null
+          },
+          {
+            "place": 4,
+            "horse": "レッチュベルク",
+            "post_number": 17,
+            "popularity": 5,
+            "prediction_mark": "▲"
+          },
+          {
+            "place": 5,
+            "horse": "ロンドンガーズ",
+            "post_number": 6,
+            "popularity": 11,
+            "prediction_mark": null
+          }
+        ],
+        "main": {
+          "hit": false,
+          "stake_yen": 3500,
+          "return_yen": 0,
+          "profit_yen": -3500,
+          "roi_percent": 0.0
+        },
+        "manbaken": {
+          "hit": false,
+          "stake_yen": 4500,
+          "return_yen": 0,
+          "profit_yen": -4500,
+          "roi_percent": 0.0
+        },
+        "total": {
+          "stake_yen": 8000,
+          "return_yen": 0,
+          "profit_yen": -8000,
+          "roi_percent": 0.0
+        }
+      }
+    ],
+    "breakdown_races": [
+      {
+        "prediction_type": "pre_published",
+        "id": "2026-asahi-hai-fs",
+        "title": "2026年朝日杯フューチュリティステークス",
+        "date": "2026-12-20",
+        "hit": false,
+        "finishers": [
+          {
+            "place": 1,
+            "horse": "シェフザーデ",
+            "post_number": 13,
+            "popularity": 2,
+            "prediction_mark": "☆"
+          },
+          {
+            "place": 2,
+            "horse": "ディープリメンバー",
+            "post_number": 18,
+            "popularity": 13,
+            "prediction_mark": null
+          },
+          {
+            "place": 3,
+            "horse": "カレンハウ",
+            "post_number": 9,
+            "popularity": 7,
+            "prediction_mark": null
+          },
+          {
+            "place": 4,
+            "horse": "レッチュベルク",
+            "post_number": 17,
+            "popularity": 5,
+            "prediction_mark": "▲"
+          },
+          {
+            "place": 5,
+            "horse": "ロンドンガーズ",
+            "post_number": 6,
+            "popularity": 11,
+            "prediction_mark": null
+          }
+        ],
+        "main": {
+          "hit": false,
+          "stake_yen": 3500,
+          "return_yen": 0,
+          "profit_yen": -3500,
+          "roi_percent": 0.0
+        },
+        "manbaken": {
+          "hit": false,
+          "stake_yen": 4500,
+          "return_yen": 0,
+          "profit_yen": -4500,
+          "roi_percent": 0.0
+        },
+        "total": {
+          "stake_yen": 8000,
+          "return_yen": 0,
+          "profit_yen": -8000,
+          "roi_percent": 0.0
+        }
+      }
+    ],
     "recent_races": [
       {
         "prediction_type": "pseudo",
@@ -167,68 +297,67 @@
         }
       },
       {
-        "prediction_type": "pseudo",
-        "id": "2026-japan-cup",
-        "title": "2026年ジャパンカップ",
-        "date": "2026-11-29",
-        "hit": true,
+        "prediction_type": "pre_published",
+        "id": "2026-asahi-hai-fs",
+        "title": "2026年朝日杯フューチュリティステークス",
+        "date": "2026-12-20",
+        "hit": false,
         "finishers": [
           {
             "place": 1,
-            "horse": "オンブズマン",
-            "post_number": 8,
-            "popularity": 1,
-            "prediction_mark": "△"
+            "horse": "シェフザーデ",
+            "post_number": 13,
+            "popularity": 2,
+            "prediction_mark": "☆"
           },
           {
             "place": 2,
-            "horse": "カランダガン",
-            "post_number": 9,
-            "popularity": 2,
-            "prediction_mark": "▲"
+            "horse": "ディープリメンバー",
+            "post_number": 18,
+            "popularity": 13,
+            "prediction_mark": null
           },
           {
             "place": 3,
-            "horse": "ダノンデサイル",
-            "post_number": 16,
-            "popularity": 3,
-            "prediction_mark": "○"
+            "horse": "カレンハウ",
+            "post_number": 9,
+            "popularity": 7,
+            "prediction_mark": null
           },
           {
             "place": 4,
-            "horse": "マスカレードボール",
-            "post_number": 6,
-            "popularity": 4,
-            "prediction_mark": "△"
+            "horse": "レッチュベルク",
+            "post_number": 17,
+            "popularity": 5,
+            "prediction_mark": "▲"
           },
           {
             "place": 5,
-            "horse": "クロワデュノール",
-            "post_number": 4,
-            "popularity": 5,
-            "prediction_mark": "◎"
+            "horse": "ロンドンガーズ",
+            "post_number": 6,
+            "popularity": 11,
+            "prediction_mark": null
           }
         ],
         "main": {
-          "hit": true,
-          "stake_yen": 4000,
-          "return_yen": 6750,
-          "profit_yen": 2750,
-          "roi_percent": 168.8
+          "hit": false,
+          "stake_yen": 3500,
+          "return_yen": 0,
+          "profit_yen": -3500,
+          "roi_percent": 0.0
         },
         "manbaken": {
-          "hit": null,
-          "stake_yen": 0,
+          "hit": false,
+          "stake_yen": 4500,
           "return_yen": 0,
-          "profit_yen": 0,
-          "roi_percent": null,
-          "note": "荒れスコア15（代理定義）で基準35未満のため追加なし。投資0円。"
+          "profit_yen": -4500,
+          "roi_percent": 0.0
         },
         "total": {
-          "stake_yen": 4000,
-          "return_yen": 6750,
-          "profit_yen": 2750,
-          "roi_percent": 168.8
+          "stake_yen": 8000,
+          "return_yen": 0,
+          "profit_yen": -8000,
+          "roi_percent": 0.0
         }
       }
     ],
@@ -448,8 +577,8 @@
     },
     {
       "id": "2026-asahi-hai-fs",
-      "menu_label": "2026年朝日杯フューチュリティステークス",
-      "status": "upcoming",
+      "menu_label": "2026年朝日杯フューチュリティステークス（結果あり）",
+      "status": "completed",
       "date": "2026-12-20",
       "title": "2026年朝日杯フューチュリティステークス"
     },
