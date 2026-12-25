@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
   "title": "むぎのJRA G1予想",
-  "updated_at": "2026-12-25T14:35:00+09:00",
+  "updated_at": "2026-12-25T16:41:00+09:00",
   "default_race_id": "2026-arima-kinen",
-  "race_count": 6,
+  "race_count": 5,
   "cumulative_results": {
     "origin": {
       "label": "事前公開予想の開始時点（2026年朝日杯FS以降）",
@@ -491,71 +491,6 @@
           "profit_yen": 1700,
           "roi_percent": 156.7
         }
-      },
-      {
-        "prediction_type": "pseudo",
-        "id": "2026-japan-cup",
-        "title": "2026年ジャパンカップ",
-        "date": "2026-11-29",
-        "hit": true,
-        "finishers": [
-          {
-            "place": 1,
-            "horse": "オンブズマン",
-            "post_number": 8,
-            "popularity": 1,
-            "prediction_mark": "△"
-          },
-          {
-            "place": 2,
-            "horse": "カランダガン",
-            "post_number": 9,
-            "popularity": 2,
-            "prediction_mark": "▲"
-          },
-          {
-            "place": 3,
-            "horse": "ダノンデサイル",
-            "post_number": 16,
-            "popularity": 3,
-            "prediction_mark": "○"
-          },
-          {
-            "place": 4,
-            "horse": "マスカレードボール",
-            "post_number": 6,
-            "popularity": 4,
-            "prediction_mark": "△"
-          },
-          {
-            "place": 5,
-            "horse": "クロワデュノール",
-            "post_number": 4,
-            "popularity": 5,
-            "prediction_mark": "◎"
-          }
-        ],
-        "main": {
-          "hit": true,
-          "stake_yen": 4000,
-          "return_yen": 6750,
-          "profit_yen": 2750,
-          "roi_percent": 168.8
-        },
-        "manbaken": {
-          "hit": null,
-          "stake_yen": 0,
-          "return_yen": 0,
-          "profit_yen": 0,
-          "roi_percent": null,
-          "note": "荒れスコア15（代理定義）で基準35未満のため追加なし。投資0円。"
-        },
-        "total": {
-          "stake_yen": 4000,
-          "return_yen": 6750,
-          "profit_yen": 2750,
-          "roi_percent": 168.8
-        }
       }
     ],
     "reference_note": "擬似事前予測（事後計算）は累計実績に含めない。"
@@ -595,13 +530,6 @@
       "status": "completed",
       "date": "2026-12-06",
       "title": "2026年チャンピオンズカップ"
-    },
-    {
-      "id": "2026-japan-cup",
-      "menu_label": "2026年ジャパンカップ（結果あり）",
-      "status": "completed",
-      "date": "2026-11-29",
-      "title": "2026年ジャパンカップ"
     },
     {
       "id": "cumulative-results",
